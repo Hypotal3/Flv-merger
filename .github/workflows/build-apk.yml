@@ -1,0 +1,45 @@
+name: Build FLV Merger APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project zip
+        run: unzip -o flv-merger-android.zip
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Signed Lightweight APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/FLV-Merger.apk
+          ls -lh dist/FLV-Merger.apk
+
+      - name: Upload FLV-Merger.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLV-Merger-APK
+          path: dist/FLV-Merger.apk
+          retention-days: 30
